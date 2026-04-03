@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public class EnemyController : MonoBehaviour
+public class AbsoluteEnemyController : MonoBehaviour
 {
     // Public variables
     public float speed;
     public bool vertical;
     public float changeTime = 3.0f;
+    bool broken = true;
+    AudioSource audioSource;
+    public ParticleSystem smokeEffect;
 
     // Private variables
     Rigidbody2D rigidbody2d;
@@ -23,6 +26,7 @@ public class EnemyController : MonoBehaviour
         rigidbody2d = GetComponent<Rigidbody2D>();
         timer = changeTime;
         animator = GetComponent<Animator>();
+        audioSource = GetComponent<AudioSource>();
     }
 
     // Update is called every frame
@@ -40,6 +44,11 @@ public class EnemyController : MonoBehaviour
     // FixedUpdate has the same call rate as the physics system
     void FixedUpdate()
     {
+        if (!broken)
+        {
+            return;
+        }
+
         Vector2 position = rigidbody2d.position;
 
         if (vertical)
@@ -65,6 +74,14 @@ public class EnemyController : MonoBehaviour
         {
             player.ChangeHealth(-1);
         }
+    }
+
+    public void Fix()
+    {
+        smokeEffect.Stop();
+        broken = false;
+        rigidbody2d.simulated = false;
+        audioSource.Stop();
     }
 
 }
